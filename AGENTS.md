@@ -1,9 +1,7 @@
-# Агшин
+# Vintage Photobooth
 
-- Node 24. `npm ci`, `npx playwright install chromium webkit`, `npm run dev`.
-- `npm run check` = ESLint, strict TypeScript, Vitest, production build. Дараа нь `npm run test:e2e`. WebKit-ийг `npm run test:webkit` командаар тусад нь шалгана. Windows Application Control хориглосон үед хамгаалалтыг өөрчлөхгүй. GitHub Actions дээр Linux-ийн үр дүнг шалгана.
-- src/brand.ts ба public/logo.svg-д брэнд, src/i18n/mn.ts-д интерфэйсийн үгс байна. src/state нь useReducer, src/screens нь дэлгэцүүд, src/canvas нь зургийн боловсруулалт. tests/ нь unit ба e2e.
-- Зураг зөвхөн төхөөрөмж дээр. Сервер, хэмжилт, нэвтрэлт, гадаад фонт оруулахгүй. Тогтвортой, нийцтэй багц сонгож албан заавар шалган lockfile хадгал.
-- Алдааг дарах, any, @ts-ignore, тест алгасах, lint унтраах, --force, --legacy-peer-deps, TODO, ажиллахгүй товч хориглоно.
-- Үе бүрт хоёр шалгалт ногоон, консол алдаагүй, 390×844 болон 1440×900 зураг хянасан, засварууд commit хийгдсэн байна. Давтагдсан алдааг энд тэмдэглэ.
-- Монгол хэлээр хийсэн зүйл, шалгалт, бодит төхөөрөмжийн алхам ба хүлээгдэх үр дүн, үлдсэн хязгаарлалтыг тайлагна. Эзэмшигчийн хамгийн сүүлийн заавраар 7 үеийг тасралтгүй гүйцэтгэ. Бодитоор шалгаагүй зүйлээ баталж болохгүй.
+- Use Node 24. Run npm ci, npx playwright install chromium webkit, then npm run dev.
+- npm run check runs lint, strict type checking, Vitest and a production build. Follow with npm run test:e2e and npm run test:webkit. Windows Application Control may block the WebKit binaries. Run the Linux CI job too. Leave OS protections on.
+- Brand in src/brand.ts and public/logo.svg, English copy in src/copy.ts, reducer in src/state, views in src/screens, rendering in src/canvas. Use CSS Modules, no backend or remote assets. Never send photos over the network.
+- No any, @ts-ignore, skipped tests, disabled lint rules, --force, --legacy-peer-deps, unfinished controls or TODOs. Check official docs and commit the lockfile.
+- Every phase requires green checks, zero browser console errors, inspected 390×844 and 1440×900 screenshots, fixes and a commit. Report limitations, real-device steps and expected results in Mongolian. The owner requested all seven phases without pauses. Document recurring mistakes here.

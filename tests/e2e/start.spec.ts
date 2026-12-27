@@ -1,6 +1,6 @@
 import { test, expect, click, shot } from './base'
-import { mn } from '../../src/i18n/mn'
-test('Нүүр ба загвар', async ({ page }) => {
+import { copy as mn } from '../../src/copy'
+test('Front and format board', async ({ page }) => {
   await page.goto('/')
   await expect(page.getByText(mn.privacy)).toBeVisible()
   await shot(page, 'start')
@@ -8,7 +8,7 @@ test('Нүүр ба загвар', async ({ page }) => {
   await expect(page.getByText(mn.choose)).toBeVisible()
   await shot(page, 'layouts')
   await click(page, mn.layout.grid6)
-  await expect(page.getByRole('status')).toContainText('6 зураг')
+  await expect(page.getByRole('status')).toContainText('6 photos')
   await click(page, mn.back)
   await expect(page.getByText(mn.privacy)).toBeVisible()
 })

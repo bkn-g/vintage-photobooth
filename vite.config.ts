@@ -7,7 +7,7 @@ export default defineConfig({
     {
       name: 'brand',
       transformIndexHtml(html) {
-        return html.replaceAll('__BRAND__', brand.name).replaceAll('__THEME__', brand.colors.wine)
+        return html.replaceAll('__BRAND__', brand.name).replaceAll('__THEME__', brand.colors.navy)
       },
     },
   ],

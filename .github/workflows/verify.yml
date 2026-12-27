@@ -1,4 +1,4 @@
-name: Агшин
+name: Vintage Photobooth
 on: [push, pull_request]
 permissions:
   contents: read

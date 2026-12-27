@@ -1,13 +1,15 @@
 export const brand = {
-  name: 'Агшин',
-  tagline: 'Дурсамжаа үлдээ.',
+  name: 'Vintage Photobooth',
   logo: '/logo.svg',
   colors: {
-    curtain: '#A4161A',
-    wine: '#3B0D11',
-    amber: '#FFC53D',
-    paper: '#FFFDF8',
-    ink: '#1A1214',
-    teal: '#0F7C80',
+    curtain: '#112441',
+    navy: '#0d192a',
+    red: '#B3201E',
+    paper: '#FAFAF7',
+    cream: '#f5e9ce',
+    ink: '#161514',
+    black: '#000000',
+    amber: '#F7C331',
+    steel: '#B8BCBB',
   },
 } as const
