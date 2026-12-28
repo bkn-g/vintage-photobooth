@@ -40,5 +40,9 @@ test('Frame, drag, resize, rotate, undo and caption', async ({ page, browserName
   await click(page, c.date)
   await shot(page, 'caption')
   await click(page, c.print)
-  await expect(page.getByRole('button', { name: c.save })).toBeVisible()
+  // Wait for the same full-size PNG encoder as the four print tests.
+  const saved = page.getByRole('button', { name: c.save, exact: true })
+  await expect(saved.or(page.getByRole('alert'))).toBeVisible({ timeout: 20000 })
+  await expect(page.getByRole('alert')).toHaveCount(0)
+  await expect(saved).toBeEnabled()
 })

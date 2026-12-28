@@ -16,3 +16,4 @@ jobs:
       - run: npm run check
       - run: npm run test:e2e
       - run: npm run test:webkit
+        if: ${{ !cancelled() }}
