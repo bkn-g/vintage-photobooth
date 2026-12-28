@@ -9,7 +9,9 @@ import { Studio } from './screens/Studio'
 import { Result, Gallery } from './screens/Gallery'
 import { remember, type Item } from './storage'
 import type { Art } from './canvas/render'
+import { useInstall } from './Install'
 export default function App() {
+  const install = useInstall()
   const [state, send] = useReducer(reducer, initial)
   const [prefs, save] = useState<Prefs>({ timer: 3, mirror: true, sound: true })
   const [discard, confirm] = useState(false)
@@ -37,6 +39,7 @@ export default function App() {
           tools={<button onClick={() => send({ type: 'gallery' })}>{c.gallery}</button>}
         >
           <InApp />
+          {install}
         </Welcome>
       )
     case 'gallery':

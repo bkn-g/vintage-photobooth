@@ -29,6 +29,7 @@ npm run check passed with 16 unit tests and a production build. npm run test:e2e
 1. iPhone Safari. Pick Denim & lace. Add a heart and drag it on the print. Expect the decoration to follow your finger.
 2. Android Chrome. Move the round handle to turn and resize the sticker, then tap Undo. Check the earlier shape returns.
 3. Computer. Try the frames, enter a caption, toggle Date and Print. The saved file should match the preview.
+
 ## 5. Private local gallery and print sheets
 
 npm run check passed with 16 unit tests and a production build. npm run test:e2e passed with 18 Chromium tests. No browser console errors. Windows blocks local WebKit. See the Linux workflow for WebKit. Real devices still need testing.
@@ -36,4 +37,11 @@ npm run check passed with 16 unit tests and a production build. npm run test:e2e
 1. iPhone Safari. Tap Save and press and hold the large image. Check the photo in Photos.
 2. Android Chrome. Tap Share, cancel and return to Your strips. The last picture should still open.
 3. Computer. Download Print sheet. Verify two copies and a thin cut line on strips. Delete a test image and refresh. It should stay deleted.
+## 6. Installable booth with offline assets and updates
+
+npm run check passed with 16 unit tests and a production build. npm run test:e2e passed with 24 Chromium tests. No browser console errors. Windows blocks local WebKit. See the Linux workflow for WebKit. Real devices still need testing.
+
+1. iPhone Safari. On Start, use Share and Add to Home Screen. Open the icon. The installation hint should disappear.
+2. Android Chrome. Use Install when offered. After one complete online visit turn off the network, reopen and make a strip.
+3. Computer. Leave a tab open across a deployment, revisit the booth and look for Update on Start. The prompt should stay out of the camera and editor.
 

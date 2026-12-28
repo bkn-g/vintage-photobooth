@@ -1,4 +1,9 @@
 export const copy = {
+  install: 'Install',
+  ios: 'Tap Share, then Add to Home Screen.',
+  update: 'Update',
+  updateReady: 'A new version is ready.',
+  installError: 'Could not finish. Reopen the booth and try again.',
   share: 'Share',
   sheet: 'Print sheet',
   hold: 'Press and hold the picture to save it.',
