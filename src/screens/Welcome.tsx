@@ -1,4 +1,5 @@
-import type { ReactNode } from 'react'
+import { unlock } from '../camera/audio'
+import { useState, useEffect, useRef, type ReactNode } from 'react'
 import { brand } from '../brand'
 import { copy as c } from '../copy'
 import { layouts, layoutIds, type LayoutId } from '../canvas/layouts'
@@ -31,8 +32,41 @@ export function Welcome({
   tools?: ReactNode
   children?: ReactNode
 }) {
+  const [opening, setOpening] = useState(false)
+  const timer = useRef(0)
+  function start() {
+    if (timer.current || document.querySelector('dialog[open]')) return
+    unlock()
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) begin()
+    else {
+      setOpening(true)
+      timer.current = window.setTimeout(begin, 700)
+    }
+  }
+  useEffect(() => () => clearTimeout(timer.current), [])
+  useEffect(() => {
+    function key(e: KeyboardEvent) {
+      if (e.repeat || e.defaultPrevented || document.querySelector('dialog[open]')) return
+      if (e.key === 'Escape' && timer.current) {
+        clearTimeout(timer.current)
+        timer.current = 0
+        setOpening(false)
+        return
+      }
+      if (
+        (e.key === 'Enter' || e.key === ' ') &&
+        !(e.target instanceof HTMLButtonElement) &&
+        !(e.target instanceof HTMLInputElement)
+      ) {
+        e.preventDefault()
+        start()
+      }
+    }
+    window.addEventListener('keydown', key)
+    return () => window.removeEventListener('keydown', key)
+  })
   return (
-    <main className={s.stage}>
+    <main className={s.stage} data-opening={opening}>
       <section className={s.machine}>
         <header className={s.header}>
           <Studs />
@@ -62,7 +96,7 @@ export function Welcome({
               </div>
               <div className={s.plate}>
                 <Studs />
-                <button className={s.start} onClick={begin}>
+                <button className={s.start} onClick={start}>
                   {c.start}
                 </button>
               </div>
@@ -70,7 +104,7 @@ export function Welcome({
           </div>
           <Bulbs />
         </div>
-        <footer className={s.foot}>
+        <footer className={s.foot} inert={opening}>
           <Studs />
           {tools}
           <small>{c.privacy}</small>

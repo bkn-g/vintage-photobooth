@@ -77,6 +77,23 @@
   font-size: 1.5rem;
   margin-bottom: 6px;
 }
+@media (prefers-reduced-motion: no-preference) {
+  .feed .print {
+    visibility: hidden;
+  }
+  .feed .print[data-ready='true'] {
+    visibility: visible;
+    animation: feed 1.12s steps(16, end) both;
+  }
+}
+@keyframes feed {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
 .feed {
   display: flex;
   justify-content: center;

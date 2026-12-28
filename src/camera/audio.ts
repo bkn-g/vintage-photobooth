@@ -11,6 +11,23 @@ export function unlock() {
     audio = undefined
   }
 }
+export function feed() {
+  const c = audio
+  if (!c || c.state !== 'running') return
+  const buffer = c.createBuffer(1, Math.floor(c.sampleRate * 1.12), c.sampleRate)
+  const samples = buffer.getChannelData(0)
+  for (let i = 0; i < samples.length; i++) {
+    const t = (i / c.sampleRate) % 0.07
+    samples[i] = (Math.random() - 0.5) * 0.11 * Math.exp(-t * 110)
+  }
+  const noise = c.createBufferSource()
+  const roller = c.createBiquadFilter()
+  roller.type = 'lowpass'
+  roller.frequency.value = 1500
+  noise.buffer = buffer
+  noise.connect(roller).connect(c.destination)
+  noise.start()
+}
 export function sound(shutter: boolean) {
   const c = audio
   if (!c || c.state !== 'running') return

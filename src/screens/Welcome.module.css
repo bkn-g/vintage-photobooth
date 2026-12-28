@@ -130,6 +130,49 @@
   margin-inline: 5px;
   border: 3px solid #101217;
 }
+.drape {
+  background: var(--cloth);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .stage[data-opening='true'] .curtain i {
+    animation: part 0.68s cubic-bezier(0.45, 0, 0.18, 1) both;
+  }
+  .stage[data-opening='true'] .curtain i + i {
+    animation-name: partRight;
+  }
+  .stage[data-opening='true'] .card {
+    animation: lower 0.45s ease-in forwards;
+  }
+  .stage[data-opening='true'] .bulbs i {
+    animation: blink 0.3s steps(1) 2;
+  }
+  .stage[data-opening='true'] .bulbs i:nth-child(even) {
+    animation-delay: 0.15s;
+  }
+}
+@keyframes part {
+  to {
+    transform: translateX(-95%);
+  }
+}
+@keyframes partRight {
+  to {
+    transform: translateX(95%) scaleX(-1);
+  }
+}
+@keyframes lower {
+  to {
+    transform: translateY(130%);
+  }
+}
+@keyframes blink {
+  50% {
+    background: #926138;
+    box-shadow:
+      inset 1px 2px #ccad70,
+      0 0 0 2px #785531;
+  }
+}
 .curtain {
   display: flex;
   position: absolute;
@@ -325,7 +368,6 @@
 }
 .entry:hover:enabled {
   background: #f8d88973;
-  outline: 0;
 }
 .name {
   font: 400 clamp(1rem, 3vw, 1.6rem) var(--title);

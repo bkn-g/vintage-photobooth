@@ -2,26 +2,48 @@ import { useRef, useState, useEffect, type ReactNode } from 'react'
 import { copy as c } from '../copy'
 import { Bar } from './Welcome'
 import { Confirm, Modal } from '../components'
-import { list, remove, sheet, type Item } from '../storage'
+import { list, remove, sheet, fullSize, type Item } from '../storage'
+import { feed } from '../camera/audio'
 import { stamp } from '../canvas/render'
 import s from './Studio.module.css'
-export function Picture({ file, alt }: { file: Blob; alt: string }) {
+export function Picture({
+  file,
+  alt,
+  sound = false,
+}: {
+  file: Blob
+  alt: string
+  sound?: boolean
+}) {
   const ref = useRef<HTMLImageElement>(null)
   useEffect(() => {
     const src = URL.createObjectURL(file)
     ref.current!.src = src
     return () => URL.revokeObjectURL(src)
   }, [file])
-  return <img className={s.print} alt={alt} ref={ref} />
+  return (
+    <img
+      className={s.print}
+      alt={alt}
+      ref={ref}
+      onLoad={(e) => {
+        e.currentTarget.dataset.ready = 'true'
+        if (sound) feed()
+      }}
+    />
+  )
 }
 function SaveBar({ item, children }: { item: Item; children: ReactNode }) {
   const [hold, setHold] = useState<File | null>(null),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(false)
+  const mounted = useRef(false)
   const urls = useRef(new Map<number, string>())
   useEffect(() => {
+    mounted.current = true
     const handles = urls.current
     return () => {
+      mounted.current = false
       handles.forEach((url, t) => {
         clearTimeout(t)
         URL.revokeObjectURL(url)
@@ -30,6 +52,7 @@ function SaveBar({ item, children }: { item: Item; children: ReactNode }) {
     }
   }, [])
   function download(file: File) {
+    if (!mounted.current) return
     const a = document.createElement('a')
     if (
       !('download' in a) ||
@@ -107,6 +130,7 @@ function SaveBar({ item, children }: { item: Item; children: ReactNode }) {
   )
 }
 export function Result({
+  sound,
   item,
   back,
   again,
@@ -115,6 +139,7 @@ export function Result({
   item: Item
   back: () => void
   again: () => void
+  sound: boolean
   notice: string
 }) {
   return (
@@ -124,7 +149,7 @@ export function Result({
         <h1>{c.strip}</h1>
       </div>
       <div className={s.feed}>
-        <Picture file={item.file} alt={c.strip} />
+        <Picture sound={sound} file={item.file} alt={c.strip} />
       </div>
       <SaveBar item={item}>
         <button onClick={again}>{c.again}</button>
@@ -141,6 +166,7 @@ export function Gallery({ back }: { back: () => void }) {
   const [items, setItems] = useState<Item[]>([]),
     [selected, select] = useState<Item | null>(null),
     [ask, confirm] = useState(false),
+    [loading, setLoading] = useState(true),
     [err, setErr] = useState(false)
   useEffect(() => {
     let alive = true
@@ -150,6 +176,9 @@ export function Gallery({ back }: { back: () => void }) {
       })
       .catch(() => {
         if (alive) setErr(true)
+      })
+      .finally(() => {
+        if (alive) setLoading(false)
       })
     return () => {
       alive = false
@@ -181,7 +210,15 @@ export function Gallery({ back }: { back: () => void }) {
         <>
           <div className={s.album}>
             {items.map((item, i) => (
-              <button key={item.id} onClick={() => select(item)} aria-label={c.view(i + 1)}>
+              <button
+                key={item.id}
+                onClick={() => {
+                  void fullSize(item)
+                    .then(select)
+                    .catch(() => setErr(true))
+                }}
+                aria-label={c.view(i + 1)}
+              >
                 <Picture file={item.file} alt={c.strip} />
                 <small>{stamp(new Date(item.time))}</small>
               </button>
@@ -190,7 +227,11 @@ export function Gallery({ back }: { back: () => void }) {
           <button onClick={() => confirm(true)}>{c.clear}</button>
         </>
       ) : (
-        !err && <p className="notice">{c.empty}</p>
+        !err && (
+          <p role="status" className="notice">
+            {loading ? c.loading : c.empty}
+          </p>
+        )
       )}
       {err && (
         <p className="notice" role="alert">

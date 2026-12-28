@@ -71,7 +71,7 @@ export async function exportArt(art: Art) {
   el.height = height
   try {
     renderComposition(el.getContext('2d')!, art, 1)
-    return await encode(el, filename(art.time))
+    return await encode(el, filename(new Date()))
   } finally {
     el.width = el.height = 0
   }

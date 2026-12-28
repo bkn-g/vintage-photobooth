@@ -37,6 +37,7 @@ npm run check passed with 16 unit tests and a production build. npm run test:e2e
 1. iPhone Safari. Tap Save and press and hold the large image. Check the photo in Photos.
 2. Android Chrome. Tap Share, cancel and return to Your strips. The last picture should still open.
 3. Computer. Download Print sheet. Verify two copies and a thin cut line on strips. Delete a test image and refresh. It should stay deleted.
+
 ## 6. Installable booth with offline assets and updates
 
 npm run check passed with 16 unit tests and a production build. npm run test:e2e passed with 24 Chromium tests. No browser console errors. Windows blocks local WebKit. See the Linux workflow for WebKit. Real devices still need testing.
@@ -44,4 +45,13 @@ npm run check passed with 16 unit tests and a production build. npm run test:e2e
 1. iPhone Safari. On Start, use Share and Add to Home Screen. Open the icon. The installation hint should disappear.
 2. Android Chrome. Use Install when offered. After one complete online visit turn off the network, reopen and make a strip.
 3. Computer. Leave a tab open across a deployment, revisit the booth and look for Update on Start. The prompt should stay out of the camera and editor.
+## 7. Booth mode, motion, keyboard access and gallery previews
+
+npm run check passed with 16 unit tests and a production build. npm run test:e2e passed with 32 Chromium tests. No browser console errors. Windows blocks local WebKit. See the Linux workflow for WebKit. Real devices still need testing.
+
+1. iPhone Safari. Enable Settings → Booth mode. Open Start, leave the layout board untouched and tap I'm here on the warning. Repeat without tapping and check the front returns after one minute.
+2. Android Chrome. Take a strip with sound on. Expect countdown tones, a shutter click and a stepped paper feed. Turn off Sound and check that the next run is quiet.
+3. Computer. Start with Enter, press Escape to go back, then shoot with Space. Test Fullscreen if offered. Enable reduced motion in the OS and check that the curtain and paper animations stop.
+
+The Windows build passed an extra offline save and reload test with simulated video, using the normal animation timings. The first Phase 6 Linux WebKit job could not reopen a saved strip. Phase 7 stores the original PNG bytes separately from small previews and waits for queued writes. The regression coverage includes re-downloading the full image, evicting the oldest of 31 prints and deleting the entire gallery. See [copy inventory](COPY.md) for added wording and [Actions](https://github.com/bkn-g/vintage-photobooth/actions) for the Linux results.
 

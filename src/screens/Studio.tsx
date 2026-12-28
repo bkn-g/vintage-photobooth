@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 import { Bar } from './Welcome'
 import { Editor } from './Editor'
@@ -16,11 +16,13 @@ export function Studio({
   back: () => void
   print: (file: File) => void
 }) {
+  const mounted = useRef(false)
   const [ready, setReady] = useState(false)
   const [busy, setBusy] = useState(false),
     [error, setError] = useState(false)
 
   useEffect(() => {
+    mounted.current = true
     let alive = true
     prepareArt()
       .then(() => {
@@ -33,6 +35,7 @@ export function Studio({
         if (alive) setError(true)
       })
     return () => {
+      mounted.current = false
       alive = false
     }
   }, [])
@@ -40,7 +43,8 @@ export function Studio({
     if (busy) return
     setBusy(true)
     try {
-      print(await exportArt(art))
+      const file = await exportArt(art)
+      if (mounted.current) print(file)
     } catch {
       setError(true)
       setBusy(false)

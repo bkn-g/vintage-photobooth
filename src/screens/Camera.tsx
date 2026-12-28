@@ -77,6 +77,7 @@ export function Camera({
         return
       }
       if (prefs.sound) sound(true)
+      window.dispatchEvent(new Event('booth-shot'))
       setFlash(true)
       setShots(photos.slice())
       i++
@@ -115,7 +116,7 @@ export function Camera({
   const mobile = matchMedia('(pointer:coarse)').matches
   const error = status !== 'idle' && !visible ? c.errors[status] : null
   return (
-    <main className={visible ? s.booth : 'page'}>
+    <main data-shooting={active} className={visible ? s.booth : 'page'}>
       {!visible && (
         <>
           <Bar back={back} />

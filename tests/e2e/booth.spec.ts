@@ -1,0 +1,53 @@
+import { test, expect, click, shot } from './base'
+import { prepare, allow } from './camera'
+import { copy as c } from '../../src/copy'
+test('Booth resets only after warning and accepts keyboard commands', async ({ page }) => {
+  await page.clock.install()
+  await page.goto('/')
+  await click(page, c.settings)
+  await shot(page, 'settings')
+  await page.getByRole('button', { name: new RegExp(c.mode) }).click()
+  await click(page, c.close)
+  await page.locator('main').focus()
+  await page.keyboard.press('Enter')
+  await expect(page.getByText(c.choose)).toBeVisible()
+  await page.clock.fastForward(50100)
+  await expect(page.getByText(c.idle)).toBeVisible()
+  await shot(page, 'idle')
+  await click(page, c.stay)
+  await expect(page.getByText(c.idle)).toHaveCount(0)
+  await page.clock.fastForward(50100)
+  await expect(page.getByText(c.idle)).toBeVisible()
+  await page.clock.fastForward(10100)
+  await expect(page.getByText(c.privacy)).toBeVisible()
+  await page.keyboard.press('Space')
+  await expect(page.getByText(c.choose)).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.getByText(c.privacy)).toBeVisible()
+})
+test('Shutter stays on screen at the smallest sizes and in landscape', async ({
+  page,
+  browserName,
+}) => {
+  await page.setViewportSize({ width: 360, height: 640 })
+  await prepare(page, browserName, 'grid4')
+  await allow(page)
+  await shot(page, 'portrait')
+  await page.setViewportSize({ width: 640, height: 360 })
+  await expect(page.getByRole('button', { name: c.shoot })).toBeInViewport({ ratio: 1 })
+  await shot(page, 'landscape')
+  await page.locator('main').focus()
+  await page.keyboard.press('Space')
+  await expect(page.getByText(c.cancel)).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('button', { name: c.shoot })).toBeEnabled()
+})
+test('Opening can be cancelled and replayed with motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('/')
+  await click(page, c.start)
+  await page.keyboard.press('Escape')
+  await expect(page.locator('main')).toHaveAttribute('data-opening', 'false')
+  await click(page, c.start)
+  await expect(page.getByText(c.choose)).toBeVisible()
+})
