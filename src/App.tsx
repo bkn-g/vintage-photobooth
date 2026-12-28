@@ -62,7 +62,14 @@ export default function App() {
               className="primary"
               onClick={() => {
                 setArt({
-                  ...(art ?? { filter: 'mono', time: new Date() }),
+                  ...(art ?? {
+                    filter: 'mono',
+                    time: new Date(),
+                    frame: 'film',
+                    caption: '',
+                    date: true,
+                    stickers: [],
+                  }),
                   layout: state.layout,
                   photos: state.photos,
                 })

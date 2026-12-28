@@ -13,6 +13,7 @@ npm run check passed with 8 unit tests and a production build. npm run test:e2e 
 1. iPhone Safari. Allow camera access and try Switch camera. The live view should switch without leaving a camera running after review.
 2. Android Chrome. Choose 3 s and tap the shutter once. Four photos should appear. Tap Retake 2 to replace only that photo.
 3. Computer. Select your webcam, then cancel during the countdown. No further photos should appear. Deny camera access and check the settings hint and Try again.
+
 ## 3. Film filters and PNG export
 
 npm run check passed with 16 unit tests and a production build. npm run test:e2e passed with 14 Chromium tests. No browser console errors. Windows blocks local WebKit. See the Linux workflow for WebKit. Real devices still need testing.
@@ -20,4 +21,11 @@ npm run check passed with 16 unit tests and a production build. npm run test:e2e
 1. iPhone Safari. Choose Classic strip, Keep, Sepia and Print. Check the four crops match the preview.
 2. Android Chrome. Try Six up, Faded and Save. Expect a 1200 × 1800 PNG.
 3. Computer. Switch between each filter and Original. The original color should return unchanged. Save either strip and check for 1200 × 3600 pixels.
+## 4. Nine frames and the sticker editor
+
+npm run check passed with 16 unit tests and a production build. npm run test:e2e passed with 16 Chromium tests. No browser console errors. Windows blocks local WebKit. See the Linux workflow for WebKit. Real devices still need testing.
+
+1. iPhone Safari. Pick Denim & lace. Add a heart and drag it on the print. Expect the decoration to follow your finger.
+2. Android Chrome. Move the round handle to turn and resize the sticker, then tap Undo. Check the earlier shape returns.
+3. Computer. Try the frames, enter a caption, toggle Date and Print. The saved file should match the preview.
 

@@ -3,7 +3,13 @@ import { filtered, type Filter } from './filters'
 import { brand } from '../brand'
 import { copy as c } from '../copy'
 import { crop } from '../camera/capture'
-export type Art = { layout: LayoutId; photos: HTMLCanvasElement[]; filter: Filter; time: Date }
+import { background, preload, decorate, footer, type Style } from './art'
+export type Art = Style & {
+  layout: LayoutId
+  photos: HTMLCanvasElement[]
+  filter: Filter
+  time: Date
+}
 let logo: HTMLImageElement
 export async function prepareArt() {
   if (!logo) {
@@ -12,6 +18,7 @@ export async function prepareArt() {
   }
   await Promise.all([
     logo.decode(),
+    preload(),
     ...['Courier Prime', 'Reenie Beanie', 'Alfa Slab One'].map((name) =>
       document.fonts.load('400 40px "' + name + '"', c.sample + ' 0123456789'),
     ),
@@ -33,24 +40,19 @@ export function filename(date: Date, sheet = false) {
   )
 }
 export function renderComposition(ctx: CanvasRenderingContext2D, state: Art, scale: number) {
-  const { width, height, slots } = layouts[state.layout]
+  const { height, slots } = layouts[state.layout]
   const last = slots[slots.length - 1]!,
     foot = last.y + last.h
   ctx.save()
   ctx.scale(scale, scale)
-  ctx.fillStyle = '#f6f0e4'
-  ctx.fillRect(0, 0, width, height)
+  background(ctx, height, state.frame)
   slots.forEach((slot, i) => {
     const photo = filtered(state.photos[i]!, state.filter)
     const box = crop(photo.width, photo.height, slot)
     ctx.drawImage(photo, box.x, box.y, box.w, box.h, slot.x, slot.y, slot.w, slot.h)
   })
-  ctx.fillStyle = '#241d17'
-  ctx.textAlign = 'center'
-  const middle = foot + (height - foot) / 2
-  ctx.drawImage(logo, 396, middle - 98, 408, 151)
-  ctx.font = '400 40px "Courier Prime"'
-  ctx.fillText(stamp(state.time), 600, middle + 101)
+  decorate(ctx, layouts[state.layout], state, foot)
+  footer(ctx, state, logo, foot, height, stamp(state.time))
   ctx.restore()
 }
 export function encode(canvas: HTMLCanvasElement, name: string) {

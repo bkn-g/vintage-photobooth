@@ -123,3 +123,143 @@
     padding: 16px;
   }
 }
+.work {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.tabs,
+.finish {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  padding-bottom: 16px;
+  border-bottom: 3px double #261811;
+  flex-wrap: wrap;
+}
+.tabs button {
+  padding: 8px;
+  flex: 1;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  font-weight: 700;
+}
+.tabs button[aria-pressed='true'] {
+  background: var(--red);
+  box-shadow: none;
+}
+.options {
+  border: 0;
+  padding: 16px 0;
+  margin: 0;
+  min-width: 0;
+  align-items: center;
+}
+.options label {
+  display: grid;
+  gap: 5px;
+  font: 1rem var(--stamp);
+  min-width: 0;
+}
+.options input {
+  min-width: 0;
+  width: 100%;
+  font-family: 'Libre Franklin', sans-serif;
+}
+.finish {
+  align-items: center;
+  gap: 10px;
+  border-top: 3px double #261811;
+  border-bottom: none;
+  padding: 14px 0 0;
+}
+.console .finish .printButton {
+  margin: 0;
+  width: 50%;
+}
+.tray {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 5px;
+  max-width: 100%;
+}
+.tray button {
+  padding: 2px;
+  background: #fffcf4;
+}
+.selection {
+  position: absolute;
+  aspect-ratio: 1;
+  border: 2px dashed white;
+  outline: 1px solid black;
+  pointer-events: none;
+}
+button.handle {
+  position: absolute;
+  right: -22px;
+  bottom: -22px;
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  min-width: 44px;
+  pointer-events: auto;
+  border: none;
+  background: none;
+  box-shadow: none;
+  cursor: nwse-resize;
+  padding: 0;
+}
+.handle:after {
+  content: '';
+  width: 17px;
+  height: 17px;
+  background: var(--red);
+  border: 3px solid white;
+  outline: 1px solid black;
+  border-radius: 50%;
+}
+.ranges {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+}
+.ranges label {
+  flex: 1;
+}
+.ranges input {
+  padding: 0;
+  accent-color: var(--red);
+}
+@media (max-width: 720px) and (orientation: portrait) {
+  .preview {
+    max-height: 37dvh;
+  }
+  .tabs button {
+    padding: 5px;
+  }
+  .tabs {
+    padding-bottom: 8px;
+  }
+  .options {
+    padding: 10px 0;
+  }
+  .tray {
+    gap: 2px;
+  }
+  .tray button {
+    min-width: 44px;
+  }
+  .finish {
+    padding-top: 10px;
+  }
+}
+@media (max-width: 390px) {
+  .tabs button {
+    font-size: 14px;
+    padding-inline: 2px;
+  }
+  .tray button {
+    min-width: 44px;
+  }
+}
