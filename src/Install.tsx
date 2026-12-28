@@ -10,6 +10,12 @@ function installed() {
     (navigator as Navigator & { standalone?: boolean }).standalone === true
   )
 }
+export function appleTouch() {
+  return (
+    /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+  )
+}
 export function useInstall() {
   const {
     needRefresh: [available],
@@ -37,9 +43,7 @@ export function useInstall() {
       query.removeEventListener('change', onChange)
     }
   }, [])
-  const ios =
-    /iPad|iPhone|iPod/.test(navigator.userAgent) ||
-    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+  const ios = appleTouch()
   const [failed, setFailed] = useState(false)
   return (
     <>

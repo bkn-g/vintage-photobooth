@@ -1,4 +1,5 @@
-import { useRef, useState, useEffect, type ReactNode } from 'react'
+import { appleTouch } from '../Install'
+import { useRef, useState, useEffect, useLayoutEffect, type ReactNode } from 'react'
 import { copy as c } from '../copy'
 import { Bar } from './Welcome'
 import { Confirm, Modal } from '../components'
@@ -17,9 +18,22 @@ export function Picture({
 }) {
   const ref = useRef<HTMLImageElement>(null)
   useEffect(() => {
+    const img = ref.current!
     const src = URL.createObjectURL(file)
-    ref.current!.src = src
-    return () => URL.revokeObjectURL(src)
+    const reader = new FileReader()
+    img.onerror = () => {
+      img.onerror = null
+      reader.onload = () => {
+        if (typeof reader.result === 'string') img.src = reader.result
+      }
+      reader.readAsDataURL(file)
+    }
+    img.src = src
+    return () => {
+      img.onerror = null
+      reader.abort()
+      URL.revokeObjectURL(src)
+    }
   }, [file])
   return (
     <img
@@ -33,7 +47,18 @@ export function Picture({
     />
   )
 }
+function Proof({ preview }: { preview: HTMLCanvasElement }) {
+  const slot = useRef<HTMLDivElement>(null)
+  // Reuse the already painted canvas until the full PNG is visible.
+  useLayoutEffect(() => {
+    const holder = slot.current!
+    holder.append(preview)
+    return () => preview.remove()
+  }, [preview])
+  return <div className={s.proof} aria-hidden="true" ref={slot} />
+}
 function SaveBar({ item, children }: { item: Item; children: ReactNode }) {
+  const ios = appleTouch()
   const [hold, setHold] = useState<File | null>(null),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(false)
@@ -51,14 +76,10 @@ function SaveBar({ item, children }: { item: Item; children: ReactNode }) {
       handles.clear()
     }
   }, [])
-  function download(file: File) {
+  function download(file: File, direct = false) {
     if (!mounted.current) return
     const a = document.createElement('a')
-    if (
-      !('download' in a) ||
-      /iPhone|iPad|iPod/.test(navigator.userAgent) ||
-      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
-    ) {
+    if (!('download' in a) || (ios && !direct)) {
       setHold(file)
       return
     }
@@ -79,8 +100,8 @@ function SaveBar({ item, children }: { item: Item; children: ReactNode }) {
       urls.current.set(t, url)
     }
   }
-  async function share() {
-    const data = { files: [item.file] }
+  async function share(file: File) {
+    const data = { files: [file] }
     try {
       if (navigator.canShare?.(data) && navigator.share) {
         await navigator.share(data)
@@ -89,7 +110,7 @@ function SaveBar({ item, children }: { item: Item; children: ReactNode }) {
     } catch (e) {
       if (e instanceof Error && e.name === 'AbortError') return
     }
-    download(item.file)
+    download(file)
   }
   async function printSheet() {
     if (busy) return
@@ -106,8 +127,11 @@ function SaveBar({ item, children }: { item: Item; children: ReactNode }) {
   return (
     <>
       <div className="row">
-        <button onClick={share}>{c.share}</button>
-        <button className="primary" onClick={() => download(item.file)}>
+        <button onClick={() => void share(item.file)}>{c.share}</button>
+        <button
+          className="primary"
+          onClick={() => (ios ? void share(item.file) : download(item.file))}
+        >
           {c.save}
         </button>
         <button onClick={printSheet} disabled={busy}>
@@ -115,6 +139,7 @@ function SaveBar({ item, children }: { item: Item; children: ReactNode }) {
         </button>
         {children}
       </div>
+      {ios && <p className={'notice ' + s.saveHelp}>{c.iosSave}</p>}
       {error && (
         <p className="notice" role="alert">
           {c.exportError}
@@ -123,13 +148,22 @@ function SaveBar({ item, children }: { item: Item; children: ReactNode }) {
       {hold && (
         <Modal title={c.hold} cancel={() => setHold(null)}>
           <Picture file={hold} alt={c.strip} />
-          <button onClick={() => setHold(null)}>{c.close}</button>
+          <div className="row">
+            {'download' in HTMLAnchorElement.prototype && (
+              <button className="primary" onClick={() => download(hold, true)}>
+                {c.download}
+              </button>
+            )}
+            <button onClick={() => setHold(null)}>{c.close}</button>
+          </div>
         </Modal>
       )}
     </>
   )
 }
 export function Result({
+  preview,
+  reduced,
   sound,
   item,
   back,
@@ -140,6 +174,8 @@ export function Result({
   back: () => void
   again: () => void
   sound: boolean
+  preview: HTMLCanvasElement
+  reduced: boolean
   notice: string
 }) {
   return (
@@ -149,11 +185,25 @@ export function Result({
         <h1>{c.strip}</h1>
       </div>
       <div className={s.feed}>
-        <Picture sound={sound} file={item.file} alt={c.strip} />
+        <div
+          className={s.paper}
+          style={{
+            aspectRatio: preview.width / preview.height,
+            width: 'min(85vw, calc(min(55dvh,675px) * ' + preview.width / preview.height + '))',
+          }}
+        >
+          <Proof preview={preview} />
+          <Picture sound={sound} file={item.file} alt={c.strip} />
+        </div>
       </div>
       <SaveBar item={item}>
         <button onClick={again}>{c.again}</button>
       </SaveBar>
+      {reduced && (
+        <p role="status" className="notice">
+          {c.smaller}
+        </p>
+      )}
       {notice && (
         <p role="status" className="notice">
           {notice}

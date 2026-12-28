@@ -56,12 +56,18 @@ export function filterPixels(src: ImageData, filter: Filter): ImageData {
   return new ImageData(p, src.width, src.height)
 }
 const cache = new WeakMap<HTMLCanvasElement, Map<Filter, HTMLCanvasElement>>()
-export function release(src: HTMLCanvasElement) {
+export function trimFilters(src: HTMLCanvasElement, keep?: Filter) {
   const bucket = cache.get(src)
-  bucket?.forEach((canvas) => {
-    canvas.width = canvas.height = 0
-  })
-  cache.delete(src)
+  if (!bucket) return
+  for (const [key, layer] of bucket) {
+    if (key === keep) continue
+    layer.width = layer.height = 0
+    bucket.delete(key)
+  }
+  if (!bucket.size) cache.delete(src)
+}
+export function release(src: HTMLCanvasElement) {
+  trimFilters(src)
   src.width = src.height = 0
 }
 export function filtered(src: HTMLCanvasElement, mode: Filter) {

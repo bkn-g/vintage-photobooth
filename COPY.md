@@ -13,7 +13,10 @@ Includes the supplied text, additional controls, status messages, sign lettering
 | sheet | Print sheet |
 | hold | Press and hold the picture to save it. |
 | loading | Loading... |
-| gallery | Your strips |
+| iosSave | Tap Save, then choose Save Image. You can also press and hold the photo. |
+| download | Download PNG |
+| smaller | This copy is smaller. Choose Back and print again for full size. |
+| gallery | Your photo |
 | empty | No strips yet. Take your first one. |
 | clear | Delete all |
 | deleteOne | Delete this strip? |
@@ -65,7 +68,7 @@ Includes the supplied text, additional controls, status messages, sign lettering
 | filters.faded | Faded |
 | filters.soft | Soft |
 | filter | Filter |
-| strip | Your strip |
+| strip | Your photo |
 | printing | Printing... |
 | print | Print |
 | save | Save |
@@ -117,7 +120,7 @@ Includes the supplied text, additional controls, status messages, sign lettering
 | settings | Settings |
 | idle | Still there? Starting over in 10 seconds. |
 | stay | I'm here |
-| boothHelp | Return to Start after a minute of inactivity. Saved strips remain visible in Your strips. |
+| boothHelp | Return to Start after a minute of inactivity. Saved pictures remain visible in Your photo. |
 | mode | Booth mode |
 | on | On |
 | off | Off |
@@ -125,7 +128,6 @@ Includes the supplied text, additional controls, status messages, sign lettering
 | fullscreen | Fullscreen |
 | noFull | Fullscreen is unavailable. |
 | close | Close |
-| free | Free |
 | automatic | Automatic |
 | booth | Photo booth |
 | number | No. 64 |
@@ -134,7 +136,6 @@ Includes the supplied text, additional controls, status messages, sign lettering
 | press | Press to begin |
 | film | Panchro 400 |
 | format | Format |
-| price | Price |
 | sample | Vintage Photobooth |
 | roll | VP 400 |
 | today | Today |

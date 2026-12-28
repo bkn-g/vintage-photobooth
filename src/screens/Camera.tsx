@@ -165,7 +165,7 @@ export function Camera({
             className={s.monitor}
             style={{
               aspectRatio: target.w / target.h,
-              width: 'min(100cqw, ' + (100 * target.w) / target.h + 'cqh)',
+              width: 'min(100cqw, calc(var(--preview-height) * ' + target.w / target.h + '))',
             }}
           >
             <video
@@ -177,23 +177,25 @@ export function Camera({
               style={{ transform: prefs.mirror ? 'scaleX(-1)' : 'none' }}
             />
             {status === 'asking' && <p>{c.asking}</p>}
-            {count > 0 && <b aria-live="polite">{count}</b>}
+            {count > 0 && (
+              <b role="timer" className={s.countdown} aria-live="polite" aria-atomic="true">
+                {count}
+              </b>
+            )}
             {flash && <div className={s.flash} />}
           </div>
-        </div>
-        <div className={s.controls}>
-          {active ? (
-            <>
-              <div className={s.roll}>
-                {slots.map((_, i) => {
-                  const shot = shots[i] ?? (state.retake !== null ? state.photos[i] : null)
-                  return <span key={i}>{shot ? <Thumbnail photo={shot} /> : i + 1}</span>
-                })}
-              </div>
-              <p className="stamp">{c.look}</p>
-            </>
-          ) : (
-            <>
+          <div className={s.controls}>
+            {active ? (
+              <>
+                <div className={s.roll}>
+                  {slots.map((_, i) => {
+                    const shot = shots[i] ?? (state.retake !== null ? state.photos[i] : null)
+                    return <span key={i}>{shot ? <Thumbnail photo={shot} /> : i + 1}</span>
+                  })}
+                </div>
+                <p className="stamp">{c.look}</p>
+              </>
+            ) : (
               <div className={s.action}>
                 <button
                   aria-pressed={prefs.mirror}
@@ -211,25 +213,24 @@ export function Camera({
                   <button onClick={cam.flip} disabled={!ready}>
                     {c.flip}
                   </button>
+                ) : cam.devices.length > 0 ? (
+                  <select
+                    aria-label={c.camera}
+                    value={cam.current}
+                    onChange={(e) => cam.start({ device: e.target.value, facing: 'user' })}
+                  >
+                    {cam.devices.map((d, i) => (
+                      <option key={d.deviceId} value={d.deviceId}>
+                        {d.label || c.camera + ' ' + (i + 1)}
+                      </option>
+                    ))}
+                  </select>
                 ) : (
                   <span className="stamp">{c.count(goal)}</span>
                 )}
               </div>
-              {!mobile && cam.devices.length > 0 && (
-                <select
-                  aria-label={c.camera}
-                  value={cam.current}
-                  onChange={(e) => cam.start({ device: e.target.value, facing: 'user' })}
-                >
-                  {cam.devices.map((d, i) => (
-                    <option key={d.deviceId} value={d.deviceId}>
-                      {d.label || c.camera + ' ' + (i + 1)}
-                    </option>
-                  ))}
-                </select>
-              )}
-            </>
-          )}
+            )}
+          </div>
         </div>
       </div>
     </main>

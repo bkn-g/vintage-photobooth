@@ -19,9 +19,16 @@ export default function App() {
   const [prefs, save] = useState<Prefs>({ timer: 3, mirror: true, sound: true })
   const [discard, confirm] = useState(false)
   const [art, setArt] = useState<Art | null>(null)
-  const [file, setFile] = useState<Item | null>(null)
+  const [file, setFile] = useState<{
+    item: Item
+    preview: HTMLCanvasElement
+    reduced: boolean
+  } | null>(null)
   const [notice, setNotice] = useState('')
-  const back = () => send({ type: 'back' })
+  const back = () => {
+    if (state.screen === 'print') setFile(null)
+    send({ type: 'back' })
+  }
   const begin = () => {
     send({ type: 'begin' })
   }
@@ -156,11 +163,11 @@ export default function App() {
             art={art!}
             change={setArt}
             back={back}
-            print={(f) => {
+            print={(f, preview, reduced) => {
               const item = { id: f.name, file: f, time: Date.now(), layout: state.layout }
-              setFile(item)
+              setFile({ item, preview, reduced })
               setNotice('')
-              void remember(item)
+              void remember(item, preview)
                 .then((evicted) => {
                   if (evicted) setNotice(c.full)
                 })
@@ -174,7 +181,9 @@ export default function App() {
           <>
             <Result
               sound={prefs.sound}
-              item={file!}
+              item={file!.item}
+              preview={file!.preview}
+              reduced={file!.reduced}
               notice={notice}
               back={back}
               again={() => confirm(true)}

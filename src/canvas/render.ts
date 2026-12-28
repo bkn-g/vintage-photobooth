@@ -1,5 +1,5 @@
 import { layouts, type LayoutId } from './layouts'
-import { filtered, type Filter } from './filters'
+import { filtered, trimFilters, type Filter } from './filters'
 import { brand } from '../brand'
 import { copy as c } from '../copy'
 import { crop } from '../camera/capture'
@@ -57,14 +57,27 @@ export function renderComposition(ctx: CanvasRenderingContext2D, state: Art, sca
 }
 export function encode(canvas: HTMLCanvasElement, name: string) {
   return new Promise<File>((resolve, reject) => {
-    canvas.toBlob((blob) => {
-      if (blob) resolve(new File([blob], name, { type: 'image/png' }))
-      else reject(Error('PNG'))
-    }, 'image/png')
+    const fail = () => reject(Error('PNG'))
+    const timeout = window.setTimeout(fail, 10000)
+    try {
+      canvas.toBlob((blob) => {
+        clearTimeout(timeout)
+        if (!blob?.size) {
+          fail()
+          return
+        }
+        resolve(new File([blob], name, { type: 'image/png' }))
+      }, 'image/png')
+    } catch (e) {
+      clearTimeout(timeout)
+      reject(e)
+    }
   })
 }
 export async function exportArt(art: Art) {
-  await prepareArt()
+  // The editor already awaited its artwork and fonts before enabling Print.
+  // Release unused filter buffers before allocating a large phone canvas.
+  art.photos.forEach((photo) => trimFilters(photo, art.filter))
   const el = document.createElement('canvas')
   const { width, height } = layouts[art.layout]
   el.width = width

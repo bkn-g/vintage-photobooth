@@ -8,7 +8,7 @@
 2. Select **Allow camera** and accept the browser prompt. Choose 3, 5 or 10 seconds per exposure. The sides of the preview are cropped to fit the selected layout. **Mirror** changes the camera image and the saved photo together.
 3. Press the round red button once. Use **Cancel** to interrupt a sequence. At **Keep these?**, select an individual shot to retake it or press **Keep**.
 4. Start with black and white film. Try **Sepia** with **Black film**, or choose **Frame → Denim & lace**. Add a sticker, drag it and pull its round handle to rotate and resize. The sliders offer another way to adjust it. Add up to 30 characters in **Caption**.
-5. **Print** prepares the picture and adds it to **Your strips**. **Save** downloads the PNG. On iPhone, press and hold the large image to save it. **Share** opens the device share menu where file sharing is supported. Other browsers offer the save option.
+5. **Print** prepares the picture and adds it to **Your photo**. **Save** downloads the PNG. On iPhone, tap **Save** and choose **Save Image** in the native menu. If the browser cannot share files, press and hold the full picture or choose **Download PNG** in the alternate view. **Share** opens the device share menu where file sharing is supported. Other browsers offer the save option.
 6. **Print sheet** prepares a PNG for your printer or photo lab. Select 4 × 6 inch paper, portrait orientation and fit the entire image. The button does not send a job to a printer.
 
 | Layout        | Photos |   Saved PNG |   Sheet PNG |
@@ -19,6 +19,8 @@
 | Six up        |      6 | 1200 × 1800 | 1200 × 1800 |
 
 The tall sheets have two copies separated by a cut line. Grids use the full sheet.
+
+The print screen keeps the edited preview in place while the full image loads. If the browser cannot create a full-size PNG, a message identifies the smaller copy. Save that copy first. Press **Back → Print** to try full size again. If both attempts fail, the editor keeps the photos and offers **Try again**.
 
 ## Install and use offline
 
@@ -33,7 +35,7 @@ If you arrived via a chat app, copy the link and open it directly in Safari or C
 
 Open **Settings** to enable **Booth mode**. It requests a screen wake lock where available. Select **Fullscreen** separately on supported devices. Press Space or Enter to start or shoot. Escape backs out or cancels a countdown. A warning appears after 50 idle seconds. Choose **I'm here** to stay. After 10 more seconds the booth clears the current session and returns to Start.
 
-Photos are processed on this device. There are no accounts, analytics, uploads or photo servers. The browser keeps up to 30 recent prints in IndexedDB. New prints replace the oldest when full. People using the same browser profile can see these prints, including after an idle reset. Save important images separately and use **Your strips → Delete all** when leaving a shared machine. Clearing browser data can remove the gallery and offline assets. If storage is unavailable, use **Save** before leaving the print screen.
+Photos are processed on this device. There are no accounts, analytics, uploads or photo servers. The browser keeps up to 30 recent prints in IndexedDB. New prints replace the oldest when full. People using the same browser profile can see these prints, including after an idle reset. Save important images separately and use **Your photo → Delete all** when leaving a shared machine. Clearing browser data can remove the gallery and offline assets. If storage is unavailable, use **Save** before leaving the print screen.
 
 ## Run locally
 

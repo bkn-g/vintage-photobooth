@@ -187,8 +187,6 @@ export function Formats({
                 {c.layout[id]}
                 <small>{c.count(layouts[id].slots.length)}</small>
               </span>
-              <span className={s.dots} />
-              <span className={s.price}>{c.free}</span>
             </button>
           ))}
         </div>

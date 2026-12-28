@@ -8,13 +8,14 @@ import s from './Studio.module.css'
 type Props = {
   art: Art
   change: (next: Art) => void
-  print: () => void
+  print: (preview: HTMLCanvasElement) => void
+  retry: () => void
   busy: boolean
   ready: boolean
   error: boolean
 }
 const clamp = (x: number, y: number, z: number) => Math.max(y, Math.min(z, x))
-export function Editor({ art, change, print, busy, ready, error }: Props) {
+export function Editor({ art, change, print, retry, busy, ready, error }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const [tab, setTab] = useState<'filter' | 'frame' | 'stickers' | 'caption'>('filter')
   const [id, select] = useState(0)
@@ -73,7 +74,7 @@ export function Editor({ art, change, print, busy, ready, error }: Props) {
     }
   }
   function start(e: PointerEvent, turn = false) {
-    if (!e.isPrimary) return
+    if (busy || !e.isPrimary) return
     e.stopPropagation()
     const p = point(e),
       t = turn
@@ -90,7 +91,7 @@ export function Editor({ art, change, print, busy, ready, error }: Props) {
   }
   function move(e: PointerEvent) {
     const g = gesture.current
-    if (!g || g.pointer !== e.pointerId) return
+    if (busy || !g || g.pointer !== e.pointerId) return
     const p = point(e),
       v = g.before
     if (g.turn) {
@@ -241,8 +242,12 @@ export function Editor({ art, change, print, busy, ready, error }: Props) {
           <button onClick={undo} disabled={!depth || busy}>
             {c.undo}
           </button>
-          <button className={'primary ' + s.printButton} onClick={print} disabled={busy || !ready}>
-            {busy ? c.printing : c.print}
+          <button
+            className={'primary ' + s.printButton}
+            onClick={() => (ready ? print(canvas.current!) : retry())}
+            disabled={busy || (!ready && !error)}
+          >
+            {busy ? c.printing : error ? c.retry : c.print}
           </button>
         </div>
       </section>

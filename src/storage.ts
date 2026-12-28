@@ -42,20 +42,15 @@ async function gallery<T>(
 }
 // Write raw PNG bytes for compatibility with temporary WebKit profiles.
 // Keep previews small so a gallery visit never decodes thirty full strips.
-async function thumbnail(file: File) {
-  const el = document.createElement('canvas'),
-    img = new Image(),
-    url = URL.createObjectURL(file)
+async function thumbnail(source: HTMLCanvasElement) {
+  const el = document.createElement('canvas')
   try {
-    img.src = url
-    await img.decode()
     el.width = 200
-    el.height = Math.round((img.naturalHeight * 200) / img.naturalWidth)
-    el.getContext('2d')!.drawImage(img, 0, 0, el.width, el.height)
-    return await (await encode(el, file.name)).arrayBuffer()
+    el.height = Math.round((source.height * 200) / source.width)
+    el.getContext('2d')!.drawImage(source, 0, 0, el.width, el.height)
+    return await (await encode(el, 'preview.png')).arrayBuffer()
   } finally {
     el.width = el.height = 0
-    URL.revokeObjectURL(url)
   }
 }
 let writes = Promise.resolve()
@@ -91,10 +86,10 @@ export function remove(id?: string) {
     done()
   }, 'readwrite')
 }
-export function remember(item: Item) {
+export function remember(item: Item, source: HTMLCanvasElement) {
   const task = writes.then(async () => {
     const { id, file, time, layout } = item
-    const [bytes, preview] = await Promise.all([file.arrayBuffer(), thumbnail(file)])
+    const [bytes, preview] = await Promise.all([file.arrayBuffer(), thumbnail(source)])
     return gallery<boolean>((prints, originals, done) => {
       prints.put({ id, preview, time, layout } satisfies Entry)
       originals.put(bytes, id)
@@ -128,8 +123,8 @@ export async function sheet(item: Item) {
     canvas.width = 2400
     canvas.height = 3600
     const ctx = canvas.getContext('2d')!
-    ctx.drawImage(img, 0, 0)
-    ctx.drawImage(img, 1200, 0)
+    ctx.drawImage(img, 0, 0, 1200, 3600)
+    ctx.drawImage(img, 1200, 0, 1200, 3600)
     ctx.fillStyle = '#88857a'
     ctx.fillRect(1200, 0, 1, 3600)
     return await encode(canvas, name)
