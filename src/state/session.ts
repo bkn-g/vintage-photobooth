@@ -1,19 +1,20 @@
 import type { LayoutId } from '../canvas/layouts'
 export type Photo = HTMLCanvasElement
 export type Session = {
-  screen: 'start' | 'layout' | 'camera' | 'review' | 'studio' | 'print'
+  screen: 'start' | 'layout' | 'camera' | 'review' | 'studio' | 'print' | 'gallery'
   layout: LayoutId
   photos: Photo[]
   retake: number | null
 }
 export const initial: Session = { screen: 'start', layout: 'strip4', photos: [], retake: null }
 export type Action =
-  | { type: 'home' | 'begin' | 'back' | 'studio' | 'print' }
+  | { type: 'home' | 'begin' | 'back' | 'studio' | 'print' | 'gallery' }
   | { type: 'layout'; layout: LayoutId }
   | { type: 'retake'; index: number | null }
   | { type: 'done'; photos: Photo[] }
 export function reducer(state: Session, action: Action): Session {
   switch (action.type) {
+    case 'gallery':
     case 'studio':
     case 'print':
       return { ...state, screen: action.type }

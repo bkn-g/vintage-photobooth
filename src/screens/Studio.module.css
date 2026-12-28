@@ -263,3 +263,44 @@ button.handle {
     min-width: 44px;
   }
 }
+.album {
+  display: grid;
+  width: min(100%, 910px);
+  grid-template-columns: repeat(auto-fit, minmax(min(145px, 45%), 1fr));
+  gap: 14px;
+  justify-content: center;
+}
+.album button {
+  display: flex;
+  flex-direction: column;
+  background: var(--paper-bg);
+  padding: 10px 6px;
+  max-width: 215px;
+  justify-self: center;
+  width: 100%;
+}
+.album .print {
+  height: 220px;
+  max-width: 96%;
+  object-fit: contain;
+  box-shadow: none;
+}
+.album small {
+  font: 1rem var(--stamp);
+}
+.heading {
+  color: var(--cream);
+}
+dialog .print {
+  max-width: 100%;
+  max-height: 67dvh;
+  margin: 8px auto 14px;
+}
+dialog:has(.print) {
+  max-width: 100vw;
+  width: 100vw;
+  height: 100dvh;
+  max-height: 100dvh;
+  padding: 12px;
+  align-content: center;
+}

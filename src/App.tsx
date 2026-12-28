@@ -5,14 +5,17 @@ import { Camera, type Prefs, Review } from './screens/Camera'
 import { Confirm, InApp } from './components'
 import { copy as c } from './copy'
 import { unlock } from './camera/audio'
-import { Studio, Result } from './screens/Studio'
+import { Studio } from './screens/Studio'
+import { Result, Gallery } from './screens/Gallery'
+import { remember, type Item } from './storage'
 import type { Art } from './canvas/render'
 export default function App() {
   const [state, send] = useReducer(reducer, initial)
   const [prefs, save] = useState<Prefs>({ timer: 3, mirror: true, sound: true })
   const [discard, confirm] = useState(false)
   const [art, setArt] = useState<Art | null>(null)
-  const [file, setFile] = useState<File | null>(null)
+  const [file, setFile] = useState<Item | null>(null)
+  const [notice, setNotice] = useState('')
   const back = () => send({ type: 'back' })
   const begin = () => {
     unlock()
@@ -21,6 +24,7 @@ export default function App() {
   const reset = () => {
     setArt(null)
     setFile(null)
+    setNotice('')
     confirm(false)
     send({ type: 'home' })
   }
@@ -28,10 +32,15 @@ export default function App() {
   switch (state.screen) {
     case 'start':
       return (
-        <Welcome begin={begin}>
+        <Welcome
+          begin={begin}
+          tools={<button onClick={() => send({ type: 'gallery' })}>{c.gallery}</button>}
+        >
           <InApp />
         </Welcome>
       )
+    case 'gallery':
+      return <Gallery back={reset} />
     case 'layout':
       return (
         <Formats
@@ -89,7 +98,14 @@ export default function App() {
           change={setArt}
           back={back}
           print={(f) => {
-            setFile(f)
+            const item = { id: f.name, file: f, time: Date.now(), layout: state.layout }
+            setFile(item)
+            setNotice('')
+            void remember(item)
+              .then((evicted) => {
+                if (evicted) setNotice(c.full)
+              })
+              .catch(() => setNotice(c.writeError))
             send({ type: 'print' })
           }}
         />
@@ -97,7 +113,7 @@ export default function App() {
     case 'print':
       return (
         <>
-          <Result file={file!} back={back} again={() => confirm(true)} />
+          <Result item={file!} notice={notice} back={back} again={() => confirm(true)} />
           {dialog}
         </>
       )
