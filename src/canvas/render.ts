@@ -1,0 +1,76 @@
+import { layouts, type LayoutId } from './layouts'
+import { filtered, type Filter } from './filters'
+import { brand } from '../brand'
+import { copy as c } from '../copy'
+import { crop } from '../camera/capture'
+export type Art = { layout: LayoutId; photos: HTMLCanvasElement[]; filter: Filter; time: Date }
+let logo: HTMLImageElement
+export async function prepareArt() {
+  if (!logo) {
+    logo = new Image()
+    logo.src = brand.logo
+  }
+  await Promise.all([
+    logo.decode(),
+    ...['Courier Prime', 'Reenie Beanie', 'Alfa Slab One'].map((name) =>
+      document.fonts.load('400 40px "' + name + '"', c.sample + ' 0123456789'),
+    ),
+  ])
+}
+export function stamp(date: Date) {
+  return [
+    date.getFullYear(),
+    String(date.getMonth() + 1).padStart(2, '0'),
+    String(date.getDate()).padStart(2, '0'),
+  ].join('.')
+}
+export function filename(date: Date, sheet = false) {
+  return (
+    'vintage-photobooth-' +
+    date.toISOString().replace(/[:.]/g, '-') +
+    (sheet ? '-print' : '') +
+    '.png'
+  )
+}
+export function renderComposition(ctx: CanvasRenderingContext2D, state: Art, scale: number) {
+  const { width, height, slots } = layouts[state.layout]
+  const last = slots[slots.length - 1]!,
+    foot = last.y + last.h
+  ctx.save()
+  ctx.scale(scale, scale)
+  ctx.fillStyle = '#f6f0e4'
+  ctx.fillRect(0, 0, width, height)
+  slots.forEach((slot, i) => {
+    const photo = filtered(state.photos[i]!, state.filter)
+    const box = crop(photo.width, photo.height, slot)
+    ctx.drawImage(photo, box.x, box.y, box.w, box.h, slot.x, slot.y, slot.w, slot.h)
+  })
+  ctx.fillStyle = '#241d17'
+  ctx.textAlign = 'center'
+  const middle = foot + (height - foot) / 2
+  ctx.drawImage(logo, 396, middle - 98, 408, 151)
+  ctx.font = '400 40px "Courier Prime"'
+  ctx.fillText(stamp(state.time), 600, middle + 101)
+  ctx.restore()
+}
+export function encode(canvas: HTMLCanvasElement, name: string) {
+  return new Promise<File>((resolve, reject) => {
+    canvas.toBlob((blob) => {
+      if (blob) resolve(new File([blob], name, { type: 'image/png' }))
+      else reject(Error('PNG'))
+    }, 'image/png')
+  })
+}
+export async function exportArt(art: Art) {
+  await prepareArt()
+  const el = document.createElement('canvas')
+  const { width, height } = layouts[art.layout]
+  el.width = width
+  el.height = height
+  try {
+    renderComposition(el.getContext('2d')!, art, 1)
+    return await encode(el, filename(art.time))
+  } finally {
+    el.width = el.height = 0
+  }
+}

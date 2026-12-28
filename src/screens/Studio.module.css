@@ -1,0 +1,125 @@
+.table {
+  width: min(950px, 100%);
+  margin: auto;
+  display: grid;
+  align-items: center;
+  justify-items: center;
+  grid-template-columns: 1fr 1fr;
+  gap: 26px;
+}
+.work {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  max-width: 100%;
+  position: relative;
+  border: 0;
+  padding: 0;
+  background: none;
+  box-shadow: 6px 7px 0 #02080d7a;
+}
+.preview,
+.print {
+  width: auto;
+  display: block;
+  max-width: 100%;
+  max-height: min(73dvh, 790px);
+  box-shadow: 1px 1px 1px #1116;
+}
+.console {
+  width: 100%;
+  max-width: 455px;
+  background: var(--paper-bg);
+  padding: 26px 20px;
+  outline: 3px double #2a221a;
+  outline-offset: -8px;
+  box-shadow: 3px 5px #100f11;
+}
+.console h2 {
+  margin-bottom: 16px;
+}
+.console button {
+  font-size: 0.9375rem;
+  min-height: 46px;
+}
+.console .printButton {
+  margin-top: 20px;
+  width: min(100%, 260px);
+  font: 1.25rem var(--title);
+}
+.options {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.options button {
+  padding: 8px 10px;
+}
+.printer {
+  width: min(460px, 90vw);
+  padding: 14px 20px 18px;
+  background: var(--metal);
+  border: 3px solid #080909;
+  position: relative;
+}
+.printer:after {
+  content: '';
+  position: absolute;
+  height: 12px;
+  bottom: 6px;
+  left: 4%;
+  right: 4%;
+  background: #08090b;
+  border-bottom: 1px solid #fffae3;
+}
+.printer h1 {
+  font-size: 1.5rem;
+  margin-bottom: 6px;
+}
+.feed {
+  display: flex;
+  justify-content: center;
+  overflow: hidden;
+  margin-top: calc(-1 * clamp(14px, 2dvh, 24px) - 11px);
+  max-width: 100%;
+  z-index: 1;
+}
+.print {
+  max-height: min(60dvh, 675px);
+  max-width: 85vw;
+  object-fit: contain;
+}
+@media (max-width: 720px) and (orientation: portrait) {
+  .table {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 15px;
+  }
+  .preview {
+    max-height: 43dvh;
+  }
+  .console {
+    padding: 17px 14px 20px;
+  }
+  .console .printButton {
+    margin-top: 13px;
+  }
+  .console button {
+    font-size: 0.875rem;
+  }
+  .options {
+    gap: 6px;
+  }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .table {
+    grid-template-columns: 40% 56%;
+    gap: 4%;
+  }
+  .preview {
+    max-height: 71dvh;
+  }
+  .console {
+    padding: 16px;
+  }
+}
